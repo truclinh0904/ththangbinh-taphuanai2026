@@ -71,19 +71,21 @@ const $=id=>document.getElementById(id);
 const fold=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let cur=null,cu=false,cl=false;
+const SCRIPT_URL='https://script.google.com/macros/s/AKfycbxEEzyavdL2K5N3It3Ev8OJEO3mjLqMaYYRyz96U37S_ip_ZAWK495U2mhKDzpAoBvL/exec';
+function log(act){if(cur===null||!/^https:\/\/script\.google\.com\//.test(SCRIPT_URL))return;try{fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({id:D[cur][1],act})})}catch(e){}}
 const url=id=>'https://drive.google.com/drive/folders/'+id+'?usp=sharing';
 function render(){
   const q=fold($('q').value.trim());
   const r=D.map((d,i)=>[d,i]).filter(([d])=>!q||fold(d[0]).includes(q));
   $('list').innerHTML=r.length?r.map(([d,i])=>'<button role="option" data-i="'+i+'" aria-selected="'+(cur===i)+'">'+esc(d[0])+'</button>').join(''):'<div class="empty">Không thấy tên phù hợp.</div>';
 }
-function pick(i){
+function pick(i,auto){
   cur=i;cu=cl=false;const d=D[i];
   try{localStorage.setItem('gvnop',d[1])}catch(e){}
   $('who').innerHTML='Thầy cô: <span class="chosen">'+esc(d[0])+'</span>';
   $('link').textContent=url(d[1]);$('open').href=url(d[1]);$('open').removeAttribute('aria-disabled');
   $('les').textContent='Bài dạy trong thư mục: '+d[2];
-  $('cpU').disabled=$('cpL').disabled=false;
+  $('cpU').disabled=$('cpL').disabled=false;if(!auto)log('Chọn tên');
   for(const b of ['cpU','cpL']){$(b).textContent='Sao chép';$(b).classList.remove('got')}
   $('s1').classList.add('done');$('s2').classList.remove('off','done');$('s3').classList.add('off');
   render();$('s2').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
@@ -97,10 +99,10 @@ function check(){if(cu&&cl){$('s2').classList.add('done');$('s3').classList.remo
 $('q').addEventListener('input',render);
 $('list').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)pick(+b.dataset.i)});
 $('cpU').addEventListener('click',async()=>{cu=await copy($('cpU'),$('unit').textContent)||cu;check()});
-$('cpL').addEventListener('click',async()=>{cl=await copy($('cpL'),$('link').textContent)||cl;check()});
-$('open').addEventListener('click',e=>{if(cur===null)e.preventDefault()});
-$('form').addEventListener('click',()=>$('s3').classList.add('done'));
+$('cpL').addEventListener('click',async()=>{const k=await copy($('cpL'),$('link').textContent);cl=k||cl;if(k)log('Sao chép link');check()});
+$('open').addEventListener('click',e=>{if(cur===null)e.preventDefault();else log('Mở thư mục')});
+$('form').addEventListener('click',()=>{$('s3').classList.add('done');log('Mở biểu mẫu')});
 render();
-try{const s=localStorage.getItem('gvnop');const i=D.findIndex(d=>d[1]===s);if(i>=0)pick(i)}catch(e){}
+try{const s=localStorage.getItem('gvnop');const i=D.findIndex(d=>d[1]===s);if(i>=0)pick(i,true)}catch(e){}
 }
 </script></body></html>
