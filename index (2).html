@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nộp bài tập huấn</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: rõ ràng, điềm tĩnh, như tờ hướng dẫn phát cho giáo viên
+   IDEA: phiếu nộp bài ba bước, đánh dấu từng bước khi xong
+   PICTURE: chính ba bước làm việc, hiện ngay đầu trang
+   COLOUR and TYPE: tím của Google Form làm chủ đạo, nền trắng, Be Vietnam Pro
+   LAYOUT: một cột, mỗi bước một thẻ có số lớn bên trái */
+:root{color-scheme:light dark;--bg:light-dark(#f2f0fa,#15131f);--card:light-dark(#fff,#1f1c2e);--ink:light-dark(#1c1a28,#ecebf5);--mut:light-dark(#5c5872,#a9a5c0);--pri:light-dark(#5b3fd9,#9d8bff);--priInk:light-dark(#fff,#15131f);--line:light-dark(#dcd8ee,#36314d);--ok:light-dark(#18794e,#4cc38a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+.top{background:var(--pri);color:var(--priInk);padding:28px max(5vw,16px) 64px}
+.top h1{margin:0 auto;max-width:760px;font-size:clamp(26px,4vw,38px);line-height:1.15;text-wrap:balance}
+.top p{margin:8px auto 0;max-width:760px;opacity:.9}
+main{max-width:760px;margin:-44px auto 40px;padding:0 16px;display:grid;gap:16px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;grid-template-columns:52px 1fr;gap:16px}
+.n{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:22px;background:var(--bg);color:var(--pri);border:2px solid var(--pri)}
+.step.done .n{background:var(--ok);border-color:var(--ok);color:#fff}
+.step.off{opacity:.55}
+h2{margin:4px 0 6px;font-size:20px;line-height:1.3}
+.mut{color:var(--mut);font-size:15px;margin:0 0 12px}
+input[type=search]{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.list{margin-top:10px;max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.list button{display:block;width:100%;text-align:left;font:inherit;padding:11px 14px;min-height:44px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.list button:hover,.list button[aria-selected=true]{background:light-dark(#ece8ff,#2c2745)}
+.chosen{font-weight:700;font-size:18px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+.box{flex:1 1 260px;padding:10px 12px;border:1px dashed var(--line);border-radius:10px;background:var(--bg);font-size:14px;overflow-wrap:anywhere}
+.btn{font:inherit;font-weight:600;min-height:44px;padding:10px 18px;border-radius:10px;border:2px solid var(--pri);background:transparent;color:var(--pri);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.btn.main{background:var(--pri);color:var(--priInk)}
+.btn.got{border-color:var(--ok);color:var(--ok)}
+.lbl{font-size:13px;color:var(--mut);margin-top:14px}
+ul.chk{margin:8px 0 12px;padding-left:20px;color:var(--mut);font-size:15px}
+.empty{padding:14px;color:var(--mut)}
+footer{max-width:760px;margin:0 auto 40px;padding:0 16px;color:var(--mut);font-size:13px}
+@media(max-width:600px){.step{grid-template-columns:1fr}.n{width:44px;height:44px;font-size:19px}}
+</style></head><body>
+<header class="top"><h1>Nộp bài Tập huấn triển khai NLS, ATM và giáo dục AI</h1>
+<p>Trường Tiểu học Thăng Bình · Ba bước, khoảng một phút</p></header>
+<main>
+<section class="step" id="s1"><div class="n">1</div><div>
+<h2>Tìm tên của thầy cô</h2><p class="mut">Gõ vài chữ trong họ tên rồi bấm chọn tên mình.</p>
+<input type="search" id="q" placeholder="Ví dụ: Thúy Vân" autocomplete="off" aria-label="Tìm họ tên">
+<div class="list" id="list" role="listbox"></div>
+</div></section>
+<section class="step off" id="s2"><div class="n">2</div><div>
+<h2>Sao chép thông tin nộp bài</h2>
+<p class="mut" id="who">Chọn tên ở bước 1 trước.</p>
+<div class="lbl">Đơn vị công tác</div>
+<div class="row"><div class="box" id="unit">Trường Tiểu học Thăng Bình</div><button class="btn" id="cpU" disabled>Sao chép</button></div>
+<div class="lbl">Đường link nộp bài (thư mục bài làm của thầy cô)</div>
+<div class="row"><div class="box" id="link">—</div><button class="btn" id="cpL" disabled>Sao chép</button></div>
+<div class="row"><a class="btn" id="open" href="#" target="_blank" rel="noopener" aria-disabled="true">Mở thư mục để kiểm tra</a></div>
+<p class="mut" id="les"></p>
+</div></section>
+<section class="step off" id="s3"><div class="n">3</div><div>
+<h2>Mở biểu mẫu và gửi</h2>
+<ul class="chk"><li>Mục “Đơn vị công tác”: dán tên đơn vị đã sao chép.</li><li>Mục “Đường link nộp bài”: dán link thư mục đã sao chép.</li><li>Bấm Gửi trên biểu mẫu.</li></ul>
+<a class="btn main" id="form" href="https://docs.google.com/forms/d/e/1FAIpQLScFpCvb-69oliFWwzjOb2WH_5VQvm_xMuCBds03koyz0AlQ3A/viewform" target="_blank" rel="noopener">Mở biểu mẫu nộp bài</a>
+</div></section>
+</main>
+<footer>Mỗi thư mục gồm 4 file: phiếu khoanh vùng AI, kế hoạch bài dạy, bài trình chiếu, kế hoạch giáo dục khối. Nếu không thấy tên mình, thầy cô báo tổ trưởng chuyên môn.</footer>
+<script>
+{
+const D=[["Nguyễn Thị An", "1K0LA5xgae8-hjYsmdpLnHaUg7s9jnvVE", "Lớp 2 - Âm nhạc - Tiết 10 Ôn hát Học sinh lớp 2 chăm ngoan, đọc nhạc Bài số 2"], ["Bùi Bá Anh", "1RLlH8ahZ6l5DDPO_LrljExTkcJ1Vir7o", "Lớp 1 - Tiếng Việt - Bài 44 Iu, ưu"], ["Lê Thị Hồng Anh", "1Icz48epz1ok2AtAt_ukdl0jOv-5bPsJJ", "Lớp 4 - Công nghệ - Bài 4 Gieo hạt hoa, cây cảnh trong chậu tiết 1"], ["Nguyễn Ngọc Anh", "1BratrQuxp7EEb8Ad9nQrK06vBYbRwKrH", "Lớp 2 - Đạo đức - Kiểm tra đánh giá, thực hành kĩ năng giữa học kì I"], ["Nguyễn Thị Biên", "1t-wNKIObaV0PFWkAQ8_ouBcwT--IA3I0", "Lớp 3 - Tiếng Việt - Nghe viết Đồ đạc trong nhà"], ["Nguyễn Thị Bình", "1K6pS6ZrUyhRbN3EavbNxZM64JRCDqpBT", "Lớp 3 - Tiếng Việt - Luyện tập Viết đoạn văn tả một đồ vật"], ["Vũ Thị Chung", "1W_pJZiSzxAFxf6CuQryu4VUzCBpOFq18", "Lớp 5 - Khoa học - Bài 10 Năng lượng chất đốt tiết 1"], ["Lê Thị Hồng Chuyên", "1BHqZjGxtDihlH9nqfvbZTCl6l-YzG_b5", "Lớp 4 - Tin học - Bài 5 Thao tác với tệp và thư mục tiết 2"], ["Trịnh Đình Chân", "19yrWwBEgsw9MajBMVDz9XbtAj8XhaK3f", "Lớp 5 - Tiếng Việt - Luyện từ và câu Sử dụng từ điển"], ["Nguyễn Văn Cúc", "1hYVOcULXNk_t4OFuRCQOcrfy-pBBI7ZF", "Lớp 2 - Đạo đức - Kiểm tra đánh giá, thực hành kĩ năng giữa học kì I"], ["Lê Thị Dung", "1dnpigbN8c8vdlVIv2UtOLp9WEQ9snEQq", "Lớp 4 - Tiếng Việt - Đọc Vẽ màu"], ["Nguyễn Thị Duy", "1mlrzyfBNFFoqWdl2Gc1E4JxwygJ_Ry59", "Lớp 3 - Hoạt động trải nghiệm - Sinh hoạt lớp Chúng mình hiểu nhau"], ["Nguyễn Thị Duyên", "1cZA3_pT16UzwsH21zVcDhf0mfhsX0DeT", "Lớp 3 - Công nghệ - Bài 4 Sử dụng máy thu thanh tiết 4"], ["Nguyễn Hùng Dũng", "1RxlXn8GC24v33qGAMywdRKNSDI8MYodg", "Lớp 2 - Toán - Bài 18 Luyện tập chung"], ["Phạm Ngọc Dũng", "1jglCcdIcyTo7f1IDBhT8LAF6hHuhBLdT", "Lớp 3 - Tiếng Việt - Nghe viết Đồ đạc trong nhà"], ["Bùi Thị Gái", "1dMhirG5SXxk70Qmw_pydMqeyWC75mGTo", "Lớp 1 - Tiếng Việt - Bài 45 Ôn tập và kể chuyện"], ["Lê Thị Hiên", "1EPjef6F0NXfnp4uYiJTmlwr4x2ELeRtH", "Lớp 4 - Tiếng Việt - Luyện từ và câu Biện pháp nhân hoá"], ["Trịnh Thị Hiền", "1H7GCtkhnUDBoSbxJzNYZLejhVCREZubO", "Lớp 4 - Tiếng Việt - Viết Tìm hiểu cách viết đoạn văn tưởng tượng"], ["Cao Thị Hoa", "1M9eZCn80pjLt-AA3cmOmM2770nE6rdw7", "Lớp 2 - Tiếng Việt - Nói và nghe Kể chuyện Gọi bạn"], ["Lê Huy Hoàng", "1BdzJvSJsGr2CpyhCZWaFiWgbgcbht7BP", "Lớp 3 - Tin học - Bài 5 Sử dụng bàn phím tiết 1"], ["Nguyễn Xuân Huân", "1I27r0m9XjY9TsEUn7GMEJJHQht_QvDO_", "Lớp 2 - Giáo dục thể chất - Bài 3 Động tác phối hợp, nhảy, điều hoà tiết 1"], ["Lê Việt Hà", "1fZ5H9ZjeVQl0h5Ter8wcuW_GwVM9FEgw", "Lớp 1 - Tiếng Việt - Bài 45 Ôn tập và kể chuyện"], ["Lê Thị Hân", "11UPpcGAabG2RBU8t7RyFVVXytFv5H5Dy", "Lớp 4 - Tiếng Việt - Viết Tìm hiểu cách viết đoạn văn tưởng tượng"], ["Nguyễn Thị Hương", "1FKsSV2N_i-I_BZLgyRYov4qH89wkQGdh", "Lớp 3 - Tin học - Bài 5 Sử dụng bàn phím tiết 1"], ["Phạm Thị Hường", "1e6pdBD_YhvoPzxOfHsOpktZHs18ZUo2E", "Lớp 3 - Tiếng Việt - Luyện tập Viết đoạn văn tả một đồ vật"], ["Lê Thị Hằng", "1K95FgQel55V6BBqXPCmr35vIJ57Qp3is", "Lớp 4 - Lịch sử và Địa lí - Bài 8 Thiên nhiên vùng Đồng bằng Bắc Bộ tiết 3"], ["Trần Thị Hằng", "1mD6qRXXg3svprRwb_u6NpCAePu3uOTvR", "Lớp 3 - Âm nhạc - Tiết 10 Đọc nhạc Bài số 2, ôn hát Vui đến trường"], ["Tống Thị Hồng", "1tAOaARWqgyVmyuzb1EmJz0SBBmTo0OpD", "Lớp 5 - Toán - Bài 22 Phép chia số thập phân tiết 1"], ["Lô Thị Khuê", "1ObALVoCcQA2KahY8SCq1GqvMl4B8Jfwe", "Lớp 1 - Hoạt động trải nghiệm - Bài 6 Thực hiện Năm điều Bác Hồ dạy"], ["Đoàn Thị Lan", "1_CI1f9ScsM5qnY1S1yZkvcKLiTMrGrkP", "Lớp 5 - Tin học - Bài 5 Bản quyền nội dung thông tin tiết 2"], ["Lê Thị Lanh", "15yXimFcsBMw_kO5BFXY7A_MR-u4Sy8CY", "Lớp 5 - Tiếng Việt - Đọc Thư gửi các học sinh"], ["Nguyễn Diệu Linh", "1kFBphYTk3TGcGQ6HTOO6tFBG4dLiSSFN", "Lớp 2 - Tiếng Việt - Luyện tập Mở rộng vốn từ về tình cảm bạn bè"], ["Lê Thị Loan", "1sqEDQTpfd6XERspW4MXw64nwNlDvqOMH", "Lớp 5 - Tiếng Việt - Luyện từ và câu Sử dụng từ điển"], ["Nguyễn Thị Luyến", "1XLABXF1gIhdDMjTzBQaUrrDlxMSXZNEU", "Lớp 4 - Tiếng Việt - Đọc Vẽ màu"], ["Lê Thị Lý", "1cxLqEDl_BFcG6YKz3s07YpONdve9HfVq", "Lớp 5 - Toán - Bài 22 Phép chia số thập phân tiết 1"], ["Nguyễn Thị Mai", "1XThwDZEIIJ_EbpJemE-CijjECRdadv1l", "Lớp 4 - Tiếng Việt - Luyện từ và câu Biện pháp nhân hoá"], ["Đỗ Thị Mai", "1Iid_QMAXkcOqWkgHPrgyRJ9Kb_0HJ-zC", "Lớp 2 - Tiếng Việt - Nói và nghe Kể chuyện Gọi bạn"], ["Nguyễn Thị Anh Minh", "1nKaMrJRFsg9EBAFgy-s2ahp8pxFQCpoU", "Lớp 2 - Giáo dục thể chất - Bài 3 Động tác phối hợp, nhảy, điều hoà tiết 1"], ["Nguyễn Thị Mận", "1YWzHbFxGY7cYDYbnMRYQ2NJneqt1jGio", "Lớp 4 - Tiếng Việt - Viết Tìm hiểu cách viết đoạn văn tưởng tượng"], ["Hà Thị Nga", "1ESnFFaDTMEAtAQzmGyCpATZgwfilqv9I", "Lớp 3 - Tiếng Việt - Luyện tập Viết đoạn văn tả một đồ vật"], ["Nguyễn Thị Nga", "1vfRx3mdCpS_BGLJHLqKk_Iuyd9q70JKe", "Lớp 4 - Lịch sử và Địa lí - Bài 8 Thiên nhiên vùng Đồng bằng Bắc Bộ tiết 3"], ["Phạm Thị Nga", "11hV4Z5ErHuapxqV14AV8y-BMgTlrl2OX", "Lớp 3 - Hoạt động trải nghiệm - Sinh hoạt lớp Chúng mình hiểu nhau"], ["Trần Thị Lan Nga", "11uwtl0eVRll3bxTbrOSapUXoiNkpclgk", "Lớp 4 - Tiếng Việt - Đọc Vẽ màu"], ["Nguyễn Anh Nguyên", "1b4D51T59yVq-w-AT84iLFtM1UPHMDS6N", "Lớp 2 - Tiếng Việt - Bài 17 Đọc Gọi bạn"], ["Nguyễn Thị Nguyệt", "1b6L4fXSDls6maaLv4PDgulmuiIvOJQ56", "Lớp 4 - Công nghệ - Bài 4 Gieo hạt hoa, cây cảnh trong chậu tiết 1"], ["Hà Thị Bích Ngọc", "1o4KExVbAJWmj2vqyhxGv6XQmTslJpXw-", "Lớp 3 - Tiếng Việt - Nghe viết Đồ đạc trong nhà"], ["Lê Thị Ngọc", "1gHmdbgS0bIVXg2NUkdvMXHPw0OcYpuv7", "Lớp 5 - Khoa học - Bài 10 Năng lượng chất đốt tiết 1"], ["Đồng Thị Nhâm", "1oJ4hQOI3ZwvcH4EuN8x0PgVRXrvPbIPA", "Lớp 2 - Tiếng Việt - Bài 17 Đọc Gọi bạn"], ["Hoàng Thị Nhân", "1iJwcDitd5Hn7DabbumZkWubD626US8Xa", "Lớp 2 - Giáo dục thể chất - Bài 3 Động tác phối hợp, nhảy, điều hoà tiết 1"], ["Nguyễn Thị Năm", "1O5P1NhcMl0D_BtD3Hr64Eibe75hFGGyL", "Lớp 4 - Tin học - Bài 5 Thao tác với tệp và thư mục tiết 2"], ["Đinh Thị Nương", "174xW7XKwI3GY3p3c4lO2Dabu-3W38eCy", "Lớp 5 - Hoạt động trải nghiệm - Tâm sự thầy trò"], ["Nguyễn Thị Nở", "1KfF_MpWMIFIVAiY_KR7ZTrcROPqFaNJR", "Lớp 5 - Tiếng Việt - Đọc Thư gửi các học sinh"], ["Nguyễn Thị Oanh", "19Dxbq75ManU2wwgnF4_VcZv1uMYgJkda", "Lớp 5 - Tiếng Việt - Luyện từ và câu Sử dụng từ điển"], ["Bùi Thị Phương", "1q19K19gW2B-xnVxTfRQRAxMdED4f03kv", "Lớp 1 - Hoạt động trải nghiệm - Bài 6 Thực hiện Năm điều Bác Hồ dạy"], ["Dương Thị Phương", "1zJ46FvcuAGyk-HO7TMZphg8irtbNfYzG", "Lớp 2 - Đạo đức - Kiểm tra đánh giá, thực hành kĩ năng giữa học kì I"], ["Nguyễn Thị Phương", "1LxnzO3LIJ3jj_rzJqTHRgV5hMsJm46PS", "Lớp 5 - Toán - Bài 22 Phép chia số thập phân tiết 1"], ["Trần Thu Phương", "1luXUdOPX86BMErAuMUHdu3vBzmxy4ayQ", "Lớp 3 - Tin học - Bài 5 Sử dụng bàn phím tiết 1"], ["Trần Thị Phương", "1D0S7pzdU_rn0UnxbMCfQsLJzL_D5-2dD", "Lớp 4 - Tiếng Việt - Luyện từ và câu Biện pháp nhân hoá"], ["Nguyễn Thị Phượng", "1LeiNvFfJjUXKkT68d2NtY4k_PCqVsvlK", "Lớp 5 - Khoa học - Bài 10 Năng lượng chất đốt tiết 1"], ["Trịnh Thị Phượng", "1aXbnHAYSy0WaN7rcB0IZMPbOU2h_fQqA", "Lớp 4 - Lịch sử và Địa lí - Bài 8 Thiên nhiên vùng Đồng bằng Bắc Bộ tiết 3"], ["Nguyễn Thị Quyên", "1vIVldlCiX_9c8YrXf2qwi3ZLzrE4v1Zz", "Lớp 5 - Lịch sử và Địa lí - Bài 9 Triều Lý và việc định đô ở Thăng Long tiết 1"], ["Bùi Văn Quyền", "12JHwoytNE9ts3UNVf8LALhc19pAIQV_I", "Lớp 2 - Tiếng Việt - Bài 17 Đọc Gọi bạn"], ["Hà Thị Quỳnh", "1fJUiJeFO7TIPdgOQGxve6bXaV6iKx4Uh", "Lớp 3 - Hoạt động trải nghiệm - Sinh hoạt lớp Chúng mình hiểu nhau"], ["Lường Thị Quỳnh", "1IIDk49rg0h1ZtaCNF4gmhQCBFyNv-nZH", "Lớp 1 - Đạo đức - Thực hành kĩ năng giữa học kì I"], ["Nguyễn Trường Sơn", "1ZTkkhrptAWZ-BNw098aYKBVvu8MY1R-k", "Lớp 2 - Toán - Bài 18 Luyện tập chung"], ["Đào Xuân Sơn", "1WYKpnuGa5wu8eVV2nFn8SApMMG5ed4hx", "Lớp 1 - Tiếng Việt - Bài 44 Iu, ưu"], ["Lê Thị Tam", "1ZWLxxXyp8SaqdidK9u9t3Nj5IwzzYzdz", "Lớp 5 - Lịch sử và Địa lí - Bài 9 Triều Lý và việc định đô ở Thăng Long tiết 1"], ["Cao Thị Thiện", "1osr0qbjFFSbZ4b3WxGLr9T4Jsrum3iuz", "Lớp 2 - Tiếng Việt - Luyện tập Mở rộng vốn từ về tình cảm bạn bè"], ["Trịnh Xuân Thiện", "1Y75GP9qSIbFHaHZAo0ugqlwuDMNzVmhI", "Lớp 5 - Tiếng Việt - Đọc Thư gửi các học sinh"], ["Hoàng Thu Thuỳ", "1CD1wubPKuP3l3-VV2X21E1-e56qzURJ3", "Lớp 2 - Âm nhạc - Tiết 10 Ôn hát Học sinh lớp 2 chăm ngoan, đọc nhạc Bài số 2"], ["Nguyễn Thị Thành", "1JVXOyey8UFbBWrhrh4cqmfzKLLcbXGso", "Lớp 1 - Tiếng Việt - Bài 44 Iu, ưu"], ["Trịnh Thị Thành", "18YxN_EgfyJ25D0DUJLeSwmTNrO6Hrg2E", "Lớp 4 - Công nghệ - Bài 4 Gieo hạt hoa, cây cảnh trong chậu tiết 1"], ["Đặng Thị Thùy", "1rhIIES-B7lDfMIFCJ9j_pFWBWcLz8vIn", "Lớp 1 - Hoạt động trải nghiệm - Bài 6 Thực hiện Năm điều Bác Hồ dạy"], ["Bùi Thị Thúy", "1kZykq1m5wEHIQAMVn_MwHSbW-AiUB5nJ", "Lớp 1 - Đạo đức - Thực hành kĩ năng giữa học kì I"], ["Nguyễn Thị Thắm", "1zpxZXGucGbirKvu6qv90gJ729kQifw3q", "Lớp 1 - Hoạt động trải nghiệm - Bài 6 Thực hiện Năm điều Bác Hồ dạy"], ["Lê Thị Thủy", "1jimZRlXW-36IQlnGmj4m07TLBqU0xxlo", "Lớp 5 - Hoạt động trải nghiệm - Tâm sự thầy trò"], ["Nguyễn Thị Thủy", "1lN4wxrZVZeYgVWTLudjJYh0XwTVhvWG-", "Lớp 1 - Đạo đức - Thực hành kĩ năng giữa học kì I"], ["Trịnh Thị Thủy", "1tld__g99OMNpVOOVL0JDs1rB5_DGbrDg", "Lớp 4 - Tin học - Bài 5 Thao tác với tệp và thư mục tiết 2"], ["Đặng Thu Thủy", "1y6QqqdCjOYKZdCJRsoloHBXq9toESaR6", "Lớp 1 - Tiếng Việt - Bài 45 Ôn tập và kể chuyện"], ["Nguyễn Thị Thùy Trang", "1pIKnv_t8yVYyfEF_-fdPpmdCoc44_YVG", "Lớp 1 - Tiếng Việt - Bài 45 Ôn tập và kể chuyện"], ["Nguyễn Thị Trang", "1HDIVfbSHmamLI2YGFKb9j3lpvp00ayu5", "Lớp 2 - Tiếng Việt - Bài 17 Đọc Gọi bạn"], ["Lê Bá Trung", "1lKWAmAPtR8ZS1997bkukRxRP2L8v9I3D", "Lớp 3 - Công nghệ - Bài 4 Sử dụng máy thu thanh tiết 4"], ["Nguyễn Văn Tuấn", "19y1L_wy9A0WYH6o6YMgFBqsekEX5oF1e", "Lớp 2 - Âm nhạc - Tiết 10 Ôn hát Học sinh lớp 2 chăm ngoan, đọc nhạc Bài số 2"], ["Nguyễn Thị Thanh Tâm", "1WzsY0EqxCXSUwl8s-CXw7mjwzyCK8tH4", "Lớp 5 - Hoạt động trải nghiệm - Tâm sự thầy trò"], ["Nguyễn Thị Tâm", "1vbuBr9lC0KJ9bY8C6yePMwNOYN1BfR2G", "Lớp 2 - Tiếng Việt - Nói và nghe Kể chuyện Gọi bạn"], ["Vũ Thị Tâm", "1bY6Ybi8ybWAGoVdi5tggdAscLQYYYgzJ", "Lớp 5 - Lịch sử và Địa lí - Bài 9 Triều Lý và việc định đô ở Thăng Long tiết 1"], ["Đặng Thị Tình", "1fs-0BpMxHsMxKtX54f-m7Mn1w76WGDeH", "Lớp 1 - Đạo đức - Thực hành kĩ năng giữa học kì I"], ["Nguyễn Cẩm Tú", "1fitnBxS-FwU0lN5V_LtBYbWD4HjhQJkV", "Lớp 2 - Tiếng Việt - Nói và nghe Kể chuyện Gọi bạn"], ["Nguyễn Thị Anh Túc", "1ypqkkZ5_YxkQbuhVsk7RxIK-k6ydguk3", "Lớp 3 - Tiếng Việt - Bài 17 Đọc Ngưỡng cửa, Nói và nghe Sự tích nhà sàn"], ["Cao Thị Thúy Vân", "1Wi_0k6qpKr6BMI9YBgL6d-FU_HUKaI-Z", "Lớp 2 - Toán - Bài 18 Luyện tập chung"], ["Lê Thị Vân", "1pQ2j_65msYGt8KJnE4AvIZGriiNiXIyg", "Lớp 5 - Tin học - Bài 5 Bản quyền nội dung thông tin tiết 2"], ["Nguyễn Thị Hải Vân", "1VwYfL4jJH3FiuTfzucc8sa2WnfUCjRL-", "Lớp 3 - Âm nhạc - Tiết 10 Đọc nhạc Bài số 2, ôn hát Vui đến trường"], ["Nguyễn Thị Thanh Vân", "18bYyvDUzkBpkZF5IogDyeIS2FnTHJaOS", "Lớp 5 - Tin học - Bài 5 Bản quyền nội dung thông tin tiết 2"], ["Ngọ Thị Thảo Vân", "1350VaFxc197mdt8VhdlTlO9V8VXIljU1", "Lớp 3 - Tiếng Việt - Bài 17 Đọc Ngưỡng cửa, Nói và nghe Sự tích nhà sàn"], ["Phạm Thị Vân", "1lyyojVDWSKNwWk38deBHCzhQyQ7VsTh9", "Lớp 3 - Công nghệ - Bài 4 Sử dụng máy thu thanh tiết 4"], ["Hoàng Văn Ân", "19424GK8HGFx4SlyCYK3kSOkYwKOxKcyU", "Lớp 3 - Tiếng Việt - Bài 17 Đọc Ngưỡng cửa, Nói và nghe Sự tích nhà sàn"], ["Nguyễn Thị Đài", "1VquTpjKZzCJat3zTkqnKKoCTaSm9Y4zQ", "Lớp 2 - Tiếng Việt - Luyện tập Mở rộng vốn từ về tình cảm bạn bè"], ["Lê Thị Đào", "1xt_xp45u6PG_QBE5DYQWrSyyRTPWC9S7", "Lớp 1 - Tiếng Việt - Bài 44 Iu, ưu"], ["Lê Thành Đông", "1c_aQcIVaEa_GJKJ8jeutx-e4gXoF3ih_", "Lớp 3 - Âm nhạc - Tiết 10 Đọc nhạc Bài số 2, ôn hát Vui đến trường"]];
+const $=id=>document.getElementById(id);
+const fold=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let cur=null,cu=false,cl=false;
+const url=id=>'https://drive.google.com/drive/folders/'+id+'?usp=sharing';
+function render(){
+  const q=fold($('q').value.trim());
+  const r=D.map((d,i)=>[d,i]).filter(([d])=>!q||fold(d[0]).includes(q));
+  $('list').innerHTML=r.length?r.map(([d,i])=>'<button role="option" data-i="'+i+'" aria-selected="'+(cur===i)+'">'+esc(d[0])+'</button>').join(''):'<div class="empty">Không thấy tên phù hợp.</div>';
+}
+function pick(i){
+  cur=i;cu=cl=false;const d=D[i];
+  try{localStorage.setItem('gvnop',d[1])}catch(e){}
+  $('who').innerHTML='Thầy cô: <span class="chosen">'+esc(d[0])+'</span>';
+  $('link').textContent=url(d[1]);$('open').href=url(d[1]);$('open').removeAttribute('aria-disabled');
+  $('les').textContent='Bài dạy trong thư mục: '+d[2];
+  $('cpU').disabled=$('cpL').disabled=false;
+  for(const b of ['cpU','cpL']){$(b).textContent='Sao chép';$(b).classList.remove('got')}
+  $('s1').classList.add('done');$('s2').classList.remove('off','done');$('s3').classList.add('off');
+  render();$('s2').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+}
+async function copy(btn,text){
+  let ok=false;try{await navigator.clipboard.writeText(text);ok=true}catch(e){}
+  if(!ok){const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();try{ok=document.execCommand('copy')}catch(e){}t.remove()}
+  btn.textContent=ok?'Đã sao chép':'Hãy bôi đen để chép';if(ok)btn.classList.add('got');return ok;
+}
+function check(){if(cu&&cl){$('s2').classList.add('done');$('s3').classList.remove('off')}}
+$('q').addEventListener('input',render);
+$('list').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)pick(+b.dataset.i)});
+$('cpU').addEventListener('click',async()=>{cu=await copy($('cpU'),$('unit').textContent)||cu;check()});
+$('cpL').addEventListener('click',async()=>{cl=await copy($('cpL'),$('link').textContent)||cl;check()});
+$('open').addEventListener('click',e=>{if(cur===null)e.preventDefault()});
+$('form').addEventListener('click',()=>$('s3').classList.add('done'));
+render();
+try{const s=localStorage.getItem('gvnop');const i=D.findIndex(d=>d[1]===s);if(i>=0)pick(i)}catch(e){}
+}
+</script></body></html>
